@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Food Recipe Search">
+  <title>Foodie | Recipe Details</title>
+  <link href='http://fonts.googleapis.com/css?family=Lato:300,400,700,400italic,700italic' rel='stylesheet' type='text/css'>
+  
+  <!-- Unga original style.css file-oda link. Ithu appadiye irukkattum, header/footer-kaaga. -->
+  <link href="css/style.css" rel="stylesheet">
+
+  <!-- ==================================================================== -->
+  <!-- INTHA PAGE-KU MATTUM THEVAIYAANA PUTHU CSS CODE (INGAYE ADD PANNIRUKKEN) -->
+  <!-- ==================================================================== -->
+  <style>
+    #recipe-details-section {
+      padding: 60px 20px;
+      background-color: #fff;
+    }
+    .recipe-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .recipe-header h1 {
+      font-size: 3rem;
+      margin-bottom: 10px;
+      font-family: 'Lato', sans-serif;
+    }
+    .recipe-header p {
+      font-size: 1.1rem;
+      color: #888;
+      text-transform: uppercase;
+    }
+    .recipe-image img {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto 40px auto;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    .recipe-body {
+      display: grid;
+      grid-template-columns: 1fr 2fr; /* Ingredients-ku chinna idam, Instructions-ku periya idam */
+      gap: 50px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .ingredients-section h3,
+    .instructions-section h3 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #ff6347; /* Unga theme color */
+      padding-bottom: 10px;
+    }
+    .ingredients-section ul {
+      list-style: none;
+      padding: 0;
+    }
+    .ingredients-section ul li {
+      font-size: 1.1rem;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .instructions-section p {
+      font-size: 1.1rem;
+      line-height: 1.8; /* Padikurathukku easy-a irukka */
+      white-space: pre-wrap; /* Paragraphs-a sariyaa kaatta */
+      color: #333;
+    }
+    /* Chinna screens-ku (mobile) 1 column-a maathurathu */
+    @media (max-width: 768px) {
+      .recipe-body {
+        grid-template-columns: 1fr;
+      }
+      .recipe-header h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header id="header">
+    <div class="container">
+      <div class="top-header"><nav class="main-nav" role="navigation"><ul><li><a href="#">log in</a></li><li><a href="#">sign up</a></li></ul></nav></div>
+      <section class="branding"><h1>Recipe <span>Details</span></h1></section>
+    </div>
+  </header>
+
+  <main>
+    <section id="recipe-details-section">
+      <div class="container">
+        <!-- Intha idangal-la JS real recipe details-a fill pannum -->
+        <div id="recipe-content">
+          <div class="recipe-header">
+            <h1 id="recipe-title">Loading Recipe...</h1>
+            <p><span id="recipe-category">...</span> | <span id="recipe-area">...</span></p>
+          </div>
+          <div class="recipe-image">
+            <img id="recipe-image-src" src="https://via.placeholder.com/800x400.png?text=Loading+Image" alt="Recipe Image">
+          </div>
+          <div class="recipe-body">
+            <div class="ingredients-section">
+              <h3>Ingredients</h3>
+              <ul id="recipe-ingredients-list">
+                <li>Loading...</li>
+              </ul>
+            </div>
+            <div class="instructions-section">
+              <h3>Instructions</h3>
+              <p id="recipe-instructions">Loading step-by-step guide...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer">
+    <div class="container">
+      <p>&#169; 2022 All Rights Reserved</p>
+      <p>Made with Love</p>
+    </div>
+  </footer>
+
+  <!-- ==================================================================== -->
+  <!-- Intha Page-ku Oru Puthu, Thani JS Code (Ingaye Add Pannirukken) -->
+  <!-- ==================================================================== -->
+  <script>
+    window.onload = async function() {
+      // 1. URL-la irunthu recipe ID-a edukurom (e.g., ?id=52772)
+      const urlParams = new URLSearchParams(window.location.search);
+      const recipeId = urlParams.get('id');
+
+      const recipeContent = document.getElementById('recipe-content');
+      
+      if (recipeId) {
+        try {
+          // 2. Antha ID-a vechi TheMealDB kitta antha ore oru recipe-oda full details-a kekkurom
+          const response = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${recipeId}`);
+          const data = await response.json();
+          
+          if (data.meals && data.meals.length > 0) {
+            const recipe = data.meals[0];
+
+            // 3. Kedaicha details-a HTML-la sariyaana idangal-la podurom
+            document.getElementById('recipe-title').textContent = recipe.strMeal;
+            document.getElementById('recipe-category').textContent = recipe.strCategory;
+            document.getElementById('recipe-area').textContent = recipe.strArea;
+            document.getElementById('recipe-image-src').src = recipe.strMealThumb;
+            document.getElementById('recipe-instructions').innerText = recipe.strInstructions;
+
+            // 4. Ingredients-a list-a create panrom
+            const ingredientsList = document.getElementById('recipe-ingredients-list');
+            ingredientsList.innerHTML = ''; // Pazhaya "Loading..."-a clean panrom
+            for (let i = 1; i <= 20; i++) {
+              const ingredient = recipe[`strIngredient${i}`];
+              const measure = recipe[`strMeasure${i}`];
+              // Ingredient iruntha mattum list-la serkurom
+              if (ingredient && ingredient.trim() !== "") {
+                const listItem = document.createElement('li');
+                listItem.textContent = `${measure} ${ingredient}`;
+                ingredientsList.appendChild(listItem);
+              }
+            }
+          } else {
+            recipeContent.innerHTML = '<h2>Sorry, the requested recipe could not be found.</h2>';
+          }
+        } catch (error) {
+          recipeContent.innerHTML = '<h2>Sorry, could not load the recipe details. Please check your connection and try again.</h2>';
+          console.error("API Error:", error);
+        }
+      } else {
+        recipeContent.innerHTML = '<h2>Sorry, no recipe selected. Please go back and choose a recipe.</h2>';
+      }
+    };
+  </script>
+
+</body>
+</html>

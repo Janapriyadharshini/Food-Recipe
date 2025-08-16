@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foodie | Search Results</title>
+  <link href='http://fonts.googleapis.com/css?family=Lato:300,400,700,400italic,700italic' rel='stylesheet' type='text/css'>
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+  <header id="header">
+    <div class="container">
+      <div class="top-header"><nav class="main-nav" role="navigation"><ul><li><a href="#">log in</a></li><li><a href="#">sign up</a></li></ul></nav></div>
+      <section class="branding"><h1>Results for your <span>Search</span></h1></section>
+    </div>
+  </header>
+
+  <main>
+    <section id="search-results-section">
+      <div class="container">
+        <div class="search-title">
+          <h2>Showing results for "<span id="search-term">...</span>"</h2>
+          <p id="results-count"></p>
+        </div>
+        <!-- Intha buttons ippo puthusa velai seiyum -->
+        <div class="filter-bar">
+          <a href="#" id="filter-all" class="active">All</a>
+          <a href="search.html?type=category&q=Vegetarian">Vegetarian</a>
+          <a href="search.html?type=category&q=Seafood">Seafood</a>
+          <a href="search.html?type=area&q=Indian">Indian</a>
+        </div>
+        <div class="results-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer">
+    <div class="container">
+      <p>&#169; 2022 All Rights Reserved</p>
+      <p>Made with Love</p>
+    </div>
+  </footer>
+
+  <!-- ======================================================= -->
+  <!-- FINAL JAVASCRIPT: THE SUPER-SMART SEARCH ENGINE -->
+  <!-- ======================================================= -->
+  <script>
+    window.onload = async function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const searchType = urlParams.get('type') || 'search'; // 'search', 'area', or 'category'
+      const searchTerm = urlParams.get('q') || "chicken";
+      
+      const searchSpan = document.getElementById('search-term');
+      if (searchSpan) searchSpan.textContent = searchTerm;
+
+      const resultsGrid = document.querySelector('.results-grid');
+      resultsGrid.innerHTML = `<p style="text-align: center; font-size: 1.2rem;">Searching for '${searchTerm}' recipes...</p>`;
+      
+      let apiUrl = '';
+
+      // PUTHU STEP: Sariyaana API link-a thedurom
+      if (searchType === 'area') {
+        apiUrl = `https://www.themealdb.com/api/json/v1/1/filter.php?a=${searchTerm}`;
+      } else if (searchType === 'category') {
+        apiUrl = `https://www.themealdb.com/api/json/v1/1/filter.php?c=${searchTerm}`;
+      } else { // default 'search'
+        apiUrl = `https://www.themealdb.com/api/json/v1/1/search.php?s=${searchTerm}`;
+      }
+
+      try {
+        const response = await fetch(apiUrl);
+        const data = await response.json();
+        displayRecipes(data.meals);
+      } catch (error) {
+        // Error handling
+      }
+    };
+
+    function displayRecipes(recipes) {
+        const resultsGrid = document.querySelector('.results-grid');
+        const resultsCount = document.getElementById('results-count');
+        const searchTerm = document.getElementById('search-term').textContent;
+        resultsGrid.innerHTML = "";
+
+        if (recipes) {
+            resultsCount.textContent = `Found ${recipes.length} matching recipes`;
+            recipes.forEach(recipe => {
+                resultsGrid.innerHTML += `
+                <article class="recipe-card">
+                    <a href="recipe-details.html?id=${recipe.idMeal}">
+                        <div class="card-image"><img src="${recipe.strMealThumb}" alt="${recipe.strMeal}"></div>
+                        <div class="card-body">
+                            <h3>${recipe.strMeal}</h3>
+                        </div>
+                    </a>
+                </article>`;
+            });
+        } else {
+            resultsCount.textContent = "";
+            resultsGrid.innerHTML = `<p style="text-align: center; font-size: 1.2rem;">Sorry, no recipes found for "${searchTerm}". Please try a different search.</p>`;
+        }
+    }
+  </script>
+  
+  <!-- Filter bar-oda "All" button-a velai seiya vekka oru chinna extra script -->
+  <script>
+    document.getElementById('filter-all').addEventListener('click', function(event) {
+        event.preventDefault(); // Link-a follow pannama stop panrom
+        const searchTerm = new URLSearchParams(window.location.search).get('q');
+        // Original search page-ke thirumba anuppurom
+        window.location.href = `search.html?q=${searchTerm}`;
+    });
+  </script>
+
+</body>
+</html>
